@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="My Garden">
+<title>My Garden - 64 Day Tracker</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:#F6F2E8;color:#2B3526;font-family:Georgia,serif;min-height:100vh}
+#loading{height:100vh;display:flex;align-items:center;justify-content:center;background:#F6F2E8}
+#loading span{color:#2E6B43;font-size:14px;letter-spacing:2px}
+#app{display:none}
+#hdr{background:#EFEADC;border-bottom:1px solid #E3DCC8;position:sticky;top:0;z-index:100}
+#hdr-top{padding:18px 20px 0}
+#hdr-flex{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+#day-lbl{font-size:11px;color:#74785F;letter-spacing:2px;font-family:system-ui,sans-serif;margin-bottom:6px;text-transform:uppercase}
+#day-num{font-size:38px;font-weight:bold;color:#2E6B43}
+#day-tot{font-size:18px;color:#A9A78F}
+#day-pre{font-size:13px;color:#74785F}
+#pbar-wrap{height:4px;background:#E3DCC8;border-radius:3px;overflow:hidden;margin-bottom:6px}
+#pbar{height:100%;background:linear-gradient(90deg,#3F8F5C,#2E6B43);width:0%;transition:width 0.5s}
+#plbls{display:flex;justify-content:space-between;font-size:10px;color:#A9A78F;font-family:system-ui,sans-serif;margin-bottom:14px}
+#srow{display:grid;grid-template-columns:1fr 1fr 1fr;margin-left:-20px;margin-right:-20px;border-top:1px solid #E3DCC8}
+.sc{padding:11px 12px;text-align:center;background:#FBF8F0}
+.sc:not(:last-child){border-right:1px solid #E3DCC8}
+.sv{font-size:18px;font-weight:bold;font-family:system-ui,sans-serif;line-height:1.2}
+.sl{font-size:10px;color:#74785F;margin-top:3px;font-family:system-ui,sans-serif}
+#tabs{display:flex}
+#tabs button{flex:1;padding:11px 4px;background:transparent;border:none;border-bottom:2px solid transparent;color:#74785F;font-family:system-ui,sans-serif;font-size:11px;cursor:pointer;font-weight:400}
+#tabs button.on{border-bottom-color:#2E6B43;color:#2E6B43;font-weight:600}
+#badge-wrap{text-align:center}
+#badge-streak{font-size:10px;color:#C7913B;font-family:system-ui,sans-serif;margin-top:-2px}
+#content{padding:16px 20px 60px;max-width:520px;margin:0 auto}
+#motiv{border-left:3px solid #B5573F;border-radius:0 6px 6px 0;padding:12px 16px;margin-bottom:22px;font-family:system-ui,sans-serif;font-size:13px;line-height:1.4;color:#B5573F;background:#B5573F14}
+#plant-wrap{margin-bottom:10px}
+.catsec{margin-bottom:22px}
+.cathdr{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.catbar{width:3px;height:14px;border-radius:2px}
+.catname{font-family:system-ui,sans-serif;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:600}
+.catline{flex:1;height:1px;background:#E3DCC8}
+.catcnt{font-family:system-ui,sans-serif;font-size:11px;color:#74785F}
+.hrow{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:6px;background:#fff;border:1px solid #E3DCC8;border-radius:10px;cursor:pointer;box-shadow:0 1px 2px rgba(43,53,38,0.04);user-select:none;-webkit-tap-highlight-color:transparent}
+.hcheck{width:22px;height:22px;border-radius:50%;flex-shrink:0;border:1.5px solid #A9A78F;background:transparent;display:flex;align-items:center;justify-content:center}
+.hlbl{font-size:13.5px;font-weight:600;font-family:system-ui,sans-serif;color:#2B3526}
+.hsub{font-size:11.5px;color:#74785F;margin-top:2px;font-family:system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hbody{flex:1;min-width:0}
+.hroot{font-family:system-ui,sans-serif;font-size:9.5px;color:#B5573F;letter-spacing:0.5px;flex-shrink:0;font-weight:600}
+#adv-wrap{text-align:center;padding-top:8px;padding-bottom:16px}
+#adv-btn{background:#2E6B43;border:none;color:#fff;padding:11px 24px;font-family:system-ui,sans-serif;font-size:12px;cursor:pointer;border-radius:20px;font-weight:600}
+#adv-note{font-size:10.5px;color:#A9A78F;margin-top:8px;font-family:system-ui,sans-serif}
+#done-msg{text-align:center;padding:26px;font-family:system-ui,sans-serif;font-size:14px;color:#2E6B43;font-weight:600;display:none}
+.tab-lbl{font-family:system-ui,sans-serif;font-size:11px;color:#74785F;letter-spacing:1.5px;margin-bottom:16px;text-transform:uppercase}
+#legend{display:flex;gap:14px;margin-bottom:18px;flex-wrap:wrap}
+.leg-item{display:flex;align-items:center;gap:6px}
+.leg-dot{width:11px;height:11px;border-radius:3px}
+.leg-txt{font-size:11px;color:#74785F;font-family:system-ui,sans-serif}
+#ggrid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.gcell{aspect-ratio:1;border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.gcell-n{font-family:system-ui,sans-serif;font-size:10.5px;font-weight:500;color:#2B3526}
+.gcell-p{font-family:system-ui,sans-serif;font-size:8px;margin-top:1px}
+.ghint{margin-top:16px;font-family:system-ui,sans-serif;font-size:11px;color:#A9A78F;text-align:center}
+#scards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:28px}
+.scard{background:#fff;border:1px solid #E3DCC8;border-radius:10px;padding:14px 8px;text-align:center}
+.scv{font-size:22px;font-weight:bold;font-family:system-ui,sans-serif}
+.scl{font-size:10.5px;color:#74785F;margin-top:4px;font-family:system-ui,sans-serif}
+.brow{margin-bottom:11px}
+.brlbls{display:flex;justify-content:space-between;margin-bottom:4px}
+.brname{font-size:12.5px;color:#2B3526;font-family:system-ui,sans-serif}
+.brpct{font-family:system-ui,sans-serif;font-size:12px}
+.brtrack{background:#E3DCC8;border-radius:3px;height:4px}
+.brfill{height:100%;border-radius:3px;transition:width 0.5s}
+#no-stats{color:#A9A78F;font-size:13px;text-align:center;padding:32px;font-family:system-ui,sans-serif;display:none}
+.card{background:#fff;border:1px solid #E3DCC8;border-radius:12px;padding:18px;margin-bottom:16px}
+.card-t{font-family:system-ui,sans-serif;font-weight:700;font-size:14px;color:#2B3526;margin-bottom:6px}
+.card-b{font-family:system-ui,sans-serif;font-size:12.5px;color:#74785F;line-height:1.6;margin-bottom:14px}
+.gbtn{background:#2E6B43;border:none;color:#fff;padding:11px 22px;font-family:system-ui,sans-serif;font-size:12.5px;cursor:pointer;border-radius:20px;font-weight:600}
+.wbtn{display:inline-block;background:#FBF8F0;border:1.5px solid #E3DCC8;color:#2B3526;padding:11px 22px;font-family:system-ui,sans-serif;font-size:12.5px;cursor:pointer;border-radius:20px;font-weight:600}
+#sel-file{font-family:system-ui,sans-serif;font-size:11.5px;color:#74785F;margin-top:10px}
+#rst-status{margin-top:12px;font-family:system-ui,sans-serif;font-size:12.5px;border-radius:8px;padding:10px 12px;display:none}
+.bknote{font-family:system-ui,sans-serif;font-size:11.5px;color:#A9A78F;line-height:1.6;text-align:center;padding:4px 8px}
+.gsec{margin-bottom:22px}
+.gt{font-family:system-ui,sans-serif;font-size:12.5px;font-weight:700;color:#2E6B43;margin-bottom:6px}
+.gb{font-family:system-ui,sans-serif;font-size:12.5px;color:#74785F;line-height:1.6}
+</style>
+</head>
+<body>
+
+<div id="loading"><span>opening the greenhouse...</span></div>
+
+<div id="app">
+  <div id="hdr">
+    <div id="hdr-top">
+      <div id="hdr-flex">
+        <div>
+          <div id="day-lbl"></div>
+          <div><span id="day-pre">Day </span><span id="day-num">1</span><span id="day-tot">/64</span></div>
+        </div>
+        <div id="badge-wrap" style="display:none">
+          
+          
+        </div>
+      </div>
+      <div id="pbar-wrap"><div id="pbar"></div></div>
+      <div id="plbls"><span>Day 1</span><span id="plbl-mid"></span><span>Day 64</span></div>
+      <div id="srow">
+        <div class="sc"><div class="sv" id="s-pct">0%</div><div class="sl">Today's growth</div></div>
+        <div class="sc"><div class="sv" id="s-wat">0/23</div><div class="sl">Watered today</div></div>
+        <div class="sc"><div class="sv" id="s-str" style="color:#C7913B">-</div><div class="sl">Growing streak</div></div>
+      </div>
+    </div>
+    <div id="tabs">
+      <button data-tab="today" class="on">Today</button>
+      <button data-tab="garden">Garden</button>
+      <button data-tab="stats">Growth log</button>
+      <button data-tab="backup">Backup</button>
+      <button data-tab="guide">Guide</button>
+    </div>
+  </div>
+
+  <div id="content">
+
+    <div id="tab-today">
+      <div id="motiv"></div>
+      <div id="plant-wrap">
+        <div style="text-align:center;padding:10px 0 20px">
+          <div id="pct-val" style="font-size:52px;font-weight:bold;color:#2E6B43;font-family:system-ui,sans-serif;line-height:1">0%</div>
+          <div style="font-size:12px;color:#74785F;font-family:system-ui,sans-serif;margin-top:4px">grown today</div>
+        </div>
+      </div>
+      <div id="habit-list"></div>
+      <div id="adv-wrap">
+        <button id="adv-btn">Close day 1 - open day 2</button>
+        <div id="adv-note">only tap this once the day is actually over</div>
+      </div>
+      <div id="done-msg">🌳 64 days complete. The plant is grown.</div>
+    </div>
+
+    <div id="tab-garden" style="display:none">
+      <div class="tab-lbl">The garden - 64 days</div>
+      <div id="legend">
+        <div class="leg-item"><div class="leg-dot" style="background:#B5573F33;border:1px solid #B5573F"></div><span class="leg-txt">Wilted, under 50%</span></div>
+        <div class="leg-item"><div class="leg-dot" style="background:#C7913B33;border:1px solid #C7913B"></div><span class="leg-txt">Growing, 50-79%</span></div>
+        <div class="leg-item"><div class="leg-dot" style="background:#2E6B4322;border:1px solid #2E6B43"></div><span class="leg-txt">Bloomed, 80%+</span></div>
+      </div>
+      <div id="ggrid"></div>
+      <div class="ghint">Tap any past day to review or edit it</div>
+    </div>
+
+    <div id="tab-stats" style="display:none">
+      <div class="tab-lbl">Growth log</div>
+      <div id="scards">
+        <div class="scard"><div class="scv" id="avg-v">0%</div><div class="scl">Average growth</div></div>
+        <div class="scard"><div class="scv" id="win-v" style="color:#2E6B43">0</div><div class="scl">Days bloomed</div></div>
+        <div class="scard"><div class="scv" id="fal-v" style="color:#B5573F">0</div><div class="scl">Days wilted</div></div>
+      </div>
+      <div class="tab-lbl">How often each habit gets watered</div>
+      <div id="hbars"></div>
+      <div id="no-stats">Log a day to see your rates</div>
+    </div>
+
+    <div id="tab-backup" style="display:none">
+      <div class="tab-lbl">Backup and restore</div>
+      <div class="card">
+        <div class="card-t">Save a backup</div>
+        <div class="card-b" id="bk-desc">Downloads all your check-ins as a small file.</div>
+        <button class="gbtn" id="exp-btn">Download backup</button>
+      </div>
+      <div class="card">
+        <div class="card-t">Restore from a backup</div>
+        <div class="card-b">Choose a previously downloaded backup file to bring your check-ins back. This replaces whatever is currently saved.</div>
+        <label class="wbtn">Choose backup file<input type="file" id="imp-input" accept=".json" style="display:none"></label>
+        <div id="sel-file"></div>
+        <div id="rst-status"></div>
+      </div>
+      <div class="bknote">Backups are plain files only you control. Nothing is uploaded anywhere.</div>
+    </div>
+
+    <div id="tab-guide" style="display:none">
+      <div class="tab-lbl">How to use and edit</div>
+      <div class="gsec"><div class="gt">Editing habits</div><div class="gb">Open this HTML file in any text editor and find the HABITS array near the top of the script tag. Each habit has a label, sub-text, category and whether it is a root habit. Add or remove rows freely.</div></div>
+      <div class="gsec"><div class="gt">Where your data lives</div><div class="gb">All check-ins are saved in this browser's localStorage. Nothing leaves your device. Use the Backup tab to export and restore across devices. Do this every week or two.</div></div>
+      <div class="gsec"><div class="gt">Add to home screen on iPhone</div><div class="gb">Open in Safari, tap the Share icon at the bottom, then tap Add to Home Screen. It opens full-screen like a native app and keeps your data between sessions.</div></div>
+      <div class="gsec"><div class="gt">Add to home screen on Android</div><div class="gb">Open in Chrome, tap the three-dot menu, then tap Add to Home screen.</div></div>
+      <div class="gsec"><div class="gt">Keeping it on GitHub</div><div class="gb">This is a single HTML file. Just replace the file in your repo to update habits. Your saved data lives in the browser, not the file, so replacing it will not erase your progress.</div></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+var TOTAL = 64;
+var ALREADY_GONE = 24;
+var OVERALL = 88;
+
+var HABITS = [
+  {id:"run",          label:"Run",                       sub:"Daily run, building toward 21km",                               cat:"BODY",   critical:true},
+  {id:"workout",      label:"Workout and posture",       sub:"Weights, posture correction, proper form",                      cat:"BODY",   critical:true},
+  {id:"money_skills", label:"Money skills",              sub:"UGC, brand deals, affiliate, digital products, automations",    cat:"MONEY",  critical:false},
+  {id:"marketing",    label:"Marketing practice",        sub:"Performance marketing, digital marketing",                      cat:"MONEY",  critical:false},
+  {id:"youtube",      label:"YouTube and content writing",sub:"Channel work, scripts, copy practice",                        cat:"MONEY",  critical:false},
+  {id:"biz_research", label:"Business research",         sub:"Real frameworks, existing brands, product research",            cat:"MONEY",  critical:false},
+  {id:"finance",      label:"Finance and investing",     sub:"Stocks, investing, money handling, advanced",                   cat:"MONEY",  critical:false},
+  {id:"ai_skills",    label:"AI skills",                 sub:"Automations, prompting, tools, coding, ML",                    cat:"SKILLS", critical:false},
+  {id:"editing",      label:"Editing and platforms",     sub:"Faceless video editing, platform growth",                      cat:"SKILLS", critical:false},
+  {id:"policy",       label:"Policy and research",       sub:"Poli-sci masters work, deep research practice",                cat:"SKILLS", critical:false},
+  {id:"language",     label:"New language",              sub:"Daily practice",                                                cat:"SKILLS", critical:false},
+  {id:"misc_work",    label:"Critical tasks",            sub:"Passport, documents, planning, figuring things out",            cat:"OPS",    critical:false},
+  {id:"study",        label:"Study",                     sub:"Masters coursework and exam prep",                              cat:"OPS",    critical:false},
+  {id:"reading",      label:"Reading plus 10 words",     sub:"Progress in 2 books and 10 new vocab words",                   cat:"MIND",   critical:true},
+  {id:"gemini",       label:"Gemini live 10 min",        sub:"End-of-day spoken conversation practice",                      cat:"MIND",   critical:true},
+  {id:"podcast",      label:"Podcast 1 hour plus",       sub:"One crucial-topic podcast, fully listened",                    cat:"MIND",   critical:false},
+  {id:"filming",      label:"Content filming",           sub:"B-rolls, long-form vlog footage, short clips",                 cat:"CREATE", critical:true},
+  {id:"post_9",       label:"Post by 9pm",               sub:"Edited and posted, no exceptions after 9pm",                   cat:"CREATE", critical:true},
+  {id:"skincare",     label:"Skincare and hygiene",      sub:"Daily, non-negotiable, keep the body clean",                   cat:"RITUAL", critical:true},
+  {id:"sleep",        label:"Sleep 7 to 8 hours",        sub:"Mandatory recovery",                                           cat:"RITUAL", critical:true},
+  {id:"no_junk",      label:"No junk food",              sub:"Max once this week, track on Sundays",                         cat:"RITUAL", critical:false},
+  {id:"journal",      label:"Journal 10 min",            sub:"Daily, no skipping",                                           cat:"RITUAL", critical:true},
+  {id:"prayer_med",   label:"Prayer and meditation",     sub:"Daily prayer and 10 min eyes-closed meditation",               cat:"RITUAL", critical:true}
+];
+
+var CATS = {
+  BODY:   {color:"#4C7A3F", name:"Body"},
+  MONEY:  {color:"#B8862E", name:"Money and income"},
+  SKILLS: {color:"#3F7A6E", name:"Skills"},
+  OPS:    {color:"#6B6F8A", name:"Life admin"},
+  MIND:   {color:"#7A5C9E", name:"Mind"},
+  CREATE: {color:"#C1543A", name:"Create"},
+  RITUAL: {color:"#3F8F5C", name:"Roots"}
+};
+
+var currentDay = 1;
+var appData = {};
+var activeTab = "today";
+
+function getDay(d) { return appData["d"+d] || {}; }
+function score(d) {
+  var count = 0;
+  for (var i = 0; i < HABITS.length; i++) {
+    if (getDay(d)[HABITS[i].id]) count++;
+  }
+  return count;
+}
+function pct(d) { return Math.round(score(d) / HABITS.length * 100); }
+function pctColor(p) { return p >= 80 ? "#2E6B43" : p >= 50 ? "#C7913B" : "#B5573F"; }
+function plantColor(p) { return p >= 80 ? "#2E6B43" : p >= 50 ? "#3F8F5C" : p >= 20 ? "#C7913B" : "#B5573F"; }
+
+function getStreak() {
+  var s = 0;
+  for (var d = currentDay; d >= 1; d--) {
+    if (pct(d) >= 70) s++; else break;
+  }
+  return s;
+}
+
+function saveData() {
+  try { localStorage.setItem("garden_data", JSON.stringify(appData)); } catch(e) {}
+  try { localStorage.setItem("garden_day", String(currentDay)); } catch(e) {}
+}
+
+function loadData() {
+  try {
+    var d = localStorage.getItem("garden_data");
+    if (d) appData = JSON.parse(d);
+  } catch(e) {}
+  try {
+    var v = localStorage.getItem("garden_day");
+    if (v) currentDay = parseInt(v);
+  } catch(e) {}
+}
+
+function makeSVGPart(tag, attrs) {
+  var el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (var k in attrs) el.setAttribute(k, attrs[k]);
+  return el;
+}
+
+
+
+
+
+function renderHeader() {
+  var p = pct(currentDay);
+  var s = score(currentDay);
+  var str = getStreak();
+
+  document.getElementById("day-lbl").textContent = "The 64 Days - day " + (currentDay + ALREADY_GONE) + " of " + OVERALL + " overall";
+  document.getElementById("day-num").textContent = currentDay;
+  document.getElementById("plbl-mid").textContent = (TOTAL - currentDay) + " days of growing left";
+  document.getElementById("pbar").style.width = Math.round((currentDay-1)/TOTAL*100) + "%";
+
+  var spc = document.getElementById("s-pct");
+  spc.textContent = p + "%";
+  spc.style.color = pctColor(p);
+  document.getElementById("s-wat").textContent = s + "/" + HABITS.length;
+  document.getElementById("s-str").textContent = str > 0 ? str + "d" : "-";
+
+  // badge-streak removed
+}
+
+function renderToday() {
+  var p = pct(currentDay);
+  var td = getDay(currentDay);
+
+  var motiv = document.getElementById("motiv");
+  var mc, mb, mm;
+  if      (p < 30)  { mc="#B5573F"; mb="#B5573F14"; mm="The soil is dry. Water at least one thing right now."; }
+  else if (p < 60)  { mc="#C7913B"; mb="#C7913B14"; mm="Roots are thirsty - keep going, don't let today wilt."; }
+  else if (p < 80)  { mc="#3F8F5C"; mb="#3F8F5C14"; mm="Good growth today. A few more and it blooms."; }
+  else if (p < 100) { mc="#2E6B43"; mb="#2E6B4318"; mm="Almost in full bloom - finish what's left."; }
+  else              { mc="#2E6B43"; mb="#2E6B4322"; mm="In full bloom. You showed up for the plant today."; }
+  motiv.style.color = mc;
+  motiv.style.background = mb;
+  motiv.style.borderLeftColor = mc;
+  motiv.textContent = mm;
+
+  document.getElementById("pct-val").textContent = p + "%";
+
+  var list = document.getElementById("habit-list");
+  list.innerHTML = "";
+
+  var catKeys = Object.keys(CATS);
+  for (var ci = 0; ci < catKeys.length; ci++) {
+    var cat = catKeys[ci];
+    var catHabits = [];
+    for (var i = 0; i < HABITS.length; i++) {
+      if (HABITS[i].cat === cat) catHabits.push(HABITS[i]);
+    }
+    var catDone = 0;
+    for (var i = 0; i < catHabits.length; i++) {
+      if (td[catHabits[i].id]) catDone++;
+    }
+    var col = CATS[cat].color;
+
+    var sec = document.createElement("div");
+    sec.className = "catsec";
+
+    var hdr = document.createElement("div");
+    hdr.className = "cathdr";
+    hdr.innerHTML = '<div class="catbar" style="background:' + col + '"></div>' +
+      '<span class="catname" style="color:' + col + '">' + CATS[cat].name + '</span>' +
+      '<div class="catline"></div>' +
+      '<span class="catcnt" style="color:' + (catDone === catHabits.length ? col : "#74785F") + '">' + catDone + '/' + catHabits.length + '</span>';
+    sec.appendChild(hdr);
+
+    for (var j = 0; j < catHabits.length; j++) {
+      (function(h) {
+        var done = !!td[h.id];
+        var row = document.createElement("div");
+        row.className = "hrow";
+        if (done) {
+          row.style.background = col + "12";
+          row.style.borderColor = col + "55";
+        }
+
+        var check = document.createElement("div");
+        check.className = "hcheck";
+        if (done) {
+          check.style.background = col;
+          check.style.borderColor = col;
+          check.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="#FFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        }
+
+        var body = document.createElement("div");
+        body.className = "hbody";
+        var lbl = document.createElement("div");
+        lbl.className = "hlbl";
+        if (done) { lbl.style.textDecoration = "line-through"; lbl.style.opacity = "0.7"; lbl.style.color = col; }
+        lbl.textContent = h.label;
+        var sub = document.createElement("div");
+        sub.className = "hsub";
+        sub.textContent = h.sub;
+        body.appendChild(lbl);
+        body.appendChild(sub);
+
+        row.appendChild(check);
+        row.appendChild(body);
+
+        if (h.critical && !done) {
+          var root = document.createElement("span");
+          root.className = "hroot";
+          root.textContent = "ROOT";
+          row.appendChild(root);
+        }
+
+        row.addEventListener("click", function() {
+          var key = "d" + currentDay;
+          if (!appData[key]) appData[key] = {};
+          appData[key][h.id] = !appData[key][h.id];
+          saveData();
+          renderHeader();
+          renderToday();
+          if (activeTab === "stats") renderStats();
+        });
+
+        sec.appendChild(row);
+      })(catHabits[j]);
+    }
+
+    list.appendChild(sec);
+  }
+
+  var advWrap = document.getElementById("adv-wrap");
+  var doneMsg = document.getElementById("done-msg");
+  if (currentDay < TOTAL) {
+    advWrap.style.display = "block";
+    doneMsg.style.display = "none";
+    document.getElementById("adv-btn").textContent = "Close day " + currentDay + " - open day " + (currentDay + 1);
+  } else {
+    advWrap.style.display = "none";
+    doneMsg.style.display = "block";
+  }
+}
+
+function renderGarden() {
+  var grid = document.getElementById("ggrid");
+  grid.innerHTML = "";
+  for (var d = 1; d <= TOTAL; d++) {
+    (function(day) {
+      var isFuture = day > currentDay;
+      var isToday = day === currentDay;
+      var p = isFuture ? null : pct(day);
+
+      var cell = document.createElement("div");
+      cell.className = "gcell";
+
+      if (isFuture) {
+        cell.style.background = "#FBF8F0";
+        cell.style.border = "1px solid #E3DCC8";
+      } else {
+        cell.style.background = p >= 80 ? "#2E6B4322" : p >= 50 ? "#C7913B22" : "#B5573F22";
+        if (isToday) cell.style.border = "1.5px solid #2E6B43";
+      }
+
+      var dn = document.createElement("div");
+      dn.className = "gcell-n";
+      dn.textContent = day;
+      if (isToday) { dn.style.color = "#2E6B43"; dn.style.fontWeight = "700"; }
+      else if (isFuture) { dn.style.color = "#A9A78F"; }
+      cell.appendChild(dn);
+
+      if (p !== null) {
+        var dp = document.createElement("div");
+        dp.className = "gcell-p";
+        dp.textContent = p + "%";
+        dp.style.color = pctColor(p);
+        cell.appendChild(dp);
+      }
+
+      if (!isFuture) {
+        cell.style.cursor = "pointer";
+        cell.addEventListener("click", function() {
+          currentDay = day;
+          saveData();
+          renderAll();
+          switchTab("today");
+        });
+      }
+
+      grid.appendChild(cell);
+    })(d);
+  }
+}
+
+function renderStats() {
+  var tracked = [];
+  for (var i = 1; i <= currentDay; i++) tracked.push(i);
+
+  var total = 0;
+  for (var i = 0; i < tracked.length; i++) total += pct(tracked[i]);
+  var avg = tracked.length ? Math.round(total / tracked.length) : 0;
+
+  var wins = 0, fails = 0;
+  for (var i = 0; i < tracked.length; i++) {
+    if (pct(tracked[i]) >= 80) wins++;
+    if (pct(tracked[i]) < 50) fails++;
+  }
+
+  var av = document.getElementById("avg-v");
+  av.textContent = avg + "%";
+  av.style.color = pctColor(avg);
+  document.getElementById("win-v").textContent = wins;
+  document.getElementById("fal-v").textContent = fails;
+
+  var barsEl = document.getElementById("hbars");
+  var noStat = document.getElementById("no-stats");
+
+  if (tracked.length === 0) {
+    barsEl.style.display = "none";
+    noStat.style.display = "block";
+    return;
+  }
+  barsEl.style.display = "block";
+  noStat.style.display = "none";
+
+  var habitStats = [];
+  for (var i = 0; i < HABITS.length; i++) {
+    var h = HABITS[i];
+    var done = 0;
+    for (var j = 0; j < tracked.length; j++) {
+      if ((appData["d" + tracked[j]] || {})[h.id]) done++;
+    }
+    habitStats.push({label: h.label, cat: h.cat, cp: Math.round(done / tracked.length * 100)});
+  }
+  habitStats.sort(function(a, b) { return b.cp - a.cp; });
+
+  barsEl.innerHTML = "";
+  for (var i = 0; i < habitStats.length; i++) {
+    var h = habitStats[i];
+    var col = h.cp >= 80 ? "#2E6B43" : h.cp >= 50 ? "#C7913B" : "#B5573F";
+    var div = document.createElement("div");
+    div.className = "brow";
+    div.innerHTML = '<div class="brlbls"><span class="brname">' + h.label + '</span><span class="brpct" style="color:' + col + '">' + h.cp + '%</span></div>' +
+      '<div class="brtrack"><div class="brfill" style="width:' + h.cp + '%;background:' + CATS[h.cat].color + '"></div></div>';
+    barsEl.appendChild(div);
+  }
+}
+
+function renderBackup() {
+  document.getElementById("bk-desc").textContent = "Downloads all " + currentDay + " day(s) of check-ins as a small file. Keep it somewhere safe. Do this every week or two.";
+}
+
+function renderAll() {
+  renderHeader();
+  renderToday();
+  if (activeTab === "garden") renderGarden();
+  if (activeTab === "stats") renderStats();
+  if (activeTab === "backup") renderBackup();
+}
+
+function switchTab(t) {
+  activeTab = t;
+  var tabIds = ["today", "garden", "stats", "backup", "guide"];
+  for (var i = 0; i < tabIds.length; i++) {
+    document.getElementById("tab-" + tabIds[i]).style.display = tabIds[i] === t ? "block" : "none";
+  }
+  var btns = document.querySelectorAll("#tabs button");
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].className = btns[i].getAttribute("data-tab") === t ? "on" : "";
+  }
+  if (t === "garden") renderGarden();
+  if (t === "stats") renderStats();
+  if (t === "backup") renderBackup();
+}
+
+document.getElementById("tabs").addEventListener("click", function(e) {
+  var btn = e.target;
+  if (btn.tagName === "BUTTON" && btn.getAttribute("data-tab")) {
+    switchTab(btn.getAttribute("data-tab"));
+  }
+});
+
+document.getElementById("adv-btn").addEventListener("click", function() {
+  if (currentDay < TOTAL) {
+    currentDay++;
+    saveData();
+    renderAll();
+  }
+});
+
+document.getElementById("exp-btn").addEventListener("click", function() {
+  var payload = {day: currentDay, data: appData, exportedAt: new Date().toISOString(), totalDays: TOTAL};
+  var blob = new Blob([JSON.stringify(payload, null, 2)], {type: "application/json"});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = "garden-backup-" + new Date().toISOString().slice(0,10) + ".json";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+});
+
+document.getElementById("imp-input").addEventListener("change", function(e) {
+  var file = e.target.files[0];
+  if (!file) return;
+  document.getElementById("sel-file").textContent = "Selected: " + file.name;
+  var reader = new FileReader();
+  reader.onload = function(ev) {
+    var status = document.getElementById("rst-status");
+    status.style.display = "block";
+    try {
+      var parsed = JSON.parse(ev.target.result);
+      if (!parsed || typeof parsed.data !== "object") throw new Error("bad");
+      appData = parsed.data;
+      if (typeof parsed.day === "number") currentDay = parsed.day;
+      saveData();
+      status.style.color = "#2E6B43";
+      status.style.background = "#2E6B4314";
+      status.style.border = "1px solid #2E6B4355";
+      status.textContent = "Restored successfully. Your check-ins are back.";
+      renderAll();
+    } catch(err) {
+      status.style.color = "#B5573F";
+      status.style.background = "#B5573F14";
+      status.style.border = "1px solid #B5573F55";
+      status.textContent = "That file does not look like a garden backup.";
+    }
+    e.target.value = "";
+  };
+  reader.readAsText(file);
+});
+
+// INIT
+try {
+  loadData();
+  document.getElementById("loading").style.display = "none";
+  document.getElementById("app").style.display = "block";
+  renderAll();
+} catch(e) {
+  document.getElementById("loading").style.display = "flex";
+  document.getElementById("loading").innerHTML = "<div style=\"padding:40px;font-family:system-ui;color:#B5573F;font-size:13px;max-width:380px\"><b>App error:</b><br><br>" + e.message + "<br><br><pre style=\"font-size:10px;white-space:pre-wrap\">" + (e.stack||"") + "</pre></div>";
+}
+</script>
+</body>
+</html>
